@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FonoPRO — Treino de Linguagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #18181f;
+  --border: #2a2a35;
+  --accent: #7c3aed;
+  --accent2: #06b6d4;
+  --accent3: #f59e0b;
+  --green: #10b981;
+  --red: #ef4444;
+  --text: #f0f0f8;
+  --muted: #6b6b80;
+  --radius: 14px;
+  --font: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Syne', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: .4;
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: .18;
+}
+.orb-1 { width: 500px; height: 500px; background: var(--accent); top: -200px; right: -100px; }
+.orb-2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; left: -100px; }
+.orb-3 { width: 300px; height: 300px; background: var(--accent3); top: 40%; left: 40%; }
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,15,.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+}
+
+.header-inner {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 64px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #fff 30%, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-right: auto;
+  letter-spacing: -.02em;
+}
+
+.brand span {
+  font-weight: 300;
+  opacity: .6;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 4px;
+  border: 1px solid var(--border);
+}
+
+.tab {
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: all .2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 20px rgba(124,58,237,.4);
+}
+
+.tab:hover:not(.active) { color: var(--text); background: var(--surface); }
+
+.main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+.panel { display: none; animation: fadeUp .35s ease; }
+.panel.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.panel-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.panel-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+.icon-stop  { background: linear-gradient(135deg, #7c3aed, #a855f7); box-shadow: 0 8px 24px rgba(124,58,237,.35); }
+.icon-flu   { background: linear-gradient(135deg, #0891b2, #06b6d4); box-shadow: 0 8px 24px rgba(6,182,212,.35); }
+.icon-ler   { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 8px 24px rgba(245,158,11,.35); }
+.icon-mem   { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 8px 24px rgba(16,185,129,.35); }
+.icon-aud   { background: linear-gradient(135deg, #e11d48, #f43f5e); box-shadow: 0 8px 24px rgba(244,63,94,.35); }
+
+.panel-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.panel-desc  { color: var(--muted); font-size: .9rem; margin-top: 4px; line-height: 1.5; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  transition: border-color .2s;
+}
+
+.card:hover { border-color: #3a3a4a; }
+
+.config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media(max-width: 500px) { .config-grid { grid-template-columns: 1fr; } }
+
+.field-label {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+select, input[type="text"] {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: .95rem;
+  padding: 10px 12px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+select:focus, input[type="text"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,58,237,.15);
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+  transition: all .2s;
+  background: linear-gradient(135deg, var(--accent), #a855f7);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(124,58,237,.4);
+}
+
+.btn-primary:hover { transform: translateY(-2px); }
+.btn-primary:active { transform: scale(.98); }
+
+.btn-stop { background: linear-gradient(135deg, var(--red), #f97316); box-shadow: 0 4px 20px rgba(239,68,68,.35); }
+.btn-cyan  { background: linear-gradient(135deg, #0891b2, #06b6d4); box-shadow: 0 4px 20px rgba(6,182,212,.35); }
+.btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 4px 20px rgba(245,158,11,.35); }
+.btn-green { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 4px 20px rgba(16,185,129,.35); }
+.btn-rose  { background: linear-gradient(135deg, #e11d48, #f43f5e); box-shadow: 0 4px 20px rgba(244,63,94,.35); }
+
+.btn-sm {
+  padding: 10px 18px;
+  width: auto;
+  font-size: .85rem;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  box-shadow: none;
+}
+.btn-outline:hover { background: var(--surface2); }
+
+.timer-display {
+  font-family: var(--font-mono);
+  font-size: 4rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 20px 0;
+  background: linear-gradient(135deg, var(--text), var(--muted));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+}
+
+.timer-display.urgent { background: linear-gradient(135deg, #ef4444, #f97316); -webkit-background-clip: text; }
+
+.letter-display {
+  text-align: center;
+  padding: 16px 0 8px;
+}
+
+.letter-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+
+.letter-big {
+  font-family: var(--font-display);
+  font-size: 6rem;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(135deg, #fff 20%, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes popIn {
+  from { transform: scale(.5); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.stop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+@media(max-width: 500px) { .stop-grid { grid-template-columns: 1fr; } }
+
+.stop-field { position: relative; }
+.stop-field-label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.stop-field input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: .95rem;
+  padding: 10px 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.stop-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,.15); }
+.stop-field input.correct { border-color: var(--green); background: rgba(16,185,129,.08); }
+.stop-field input.wrong   { border-color: var(--red); background: rgba(239,68,68,.08); }
+
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: 1px solid transparent;
+}
+
+.result-row.ok  { background: rgba(16,185,129,.1);  border-color: rgba(16,185,129,.3); }
+.result-row.bad { background: rgba(239,68,68,.1);   border-color: rgba(239,68,68,.3); }
+.result-icon { font-size: 1.2rem; }
+.result-cat  { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; flex: 1; }
+.result-val  { font-family: var(--font-mono); font-size: .9rem; color: var(--muted); }
+
+.score-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.score-big {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--green), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.score-label { color: var(--muted); font-size: .85rem; margin-top: 6px; text-transform: uppercase; letter-spacing: .08em; }
+
+.grade-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 16px auto;
+}
+
+.grade-S { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #000; }
+.grade-A { background: linear-gradient(135deg, #10b981, #34d399); color: #000; }
+.grade-B { background: linear-gradient(135deg, #06b6d4, #67e8f9); color: #000; }
+.grade-C { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+.grade-D { background: linear-gradient(135deg, #ef4444, #f97316); color: #fff; }
+
+.chips-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 70px;
+  padding: 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin: 14px 0;
+}
+
+.chip {
+  background: rgba(16,185,129,.15);
+  border: 1px solid rgba(16,185,129,.4);
+  color: #34d399;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: .85rem;
+  font-weight: 600;
+  animation: chipIn .2s cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes chipIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.reading-text {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  line-height: 2;
+  font-size: 1.1rem;
+  margin: 14px 0;
+  min-height: 90px;
+  color: var(--text);
+  letter-spacing: .01em;
+}
+
+.info-bar {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 18px;
+  margin: 14px 0;
+}
+
+.info-stat { text-align: center; flex: 1; }
+.info-stat-val { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; }
+.info-stat-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+.memory-grid {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.mem-card {
+  aspect-ratio: 1;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.mem-card.face-down { font-size: 0; }
+.mem-card.face-down:hover { border-color: var(--accent); }
+.mem-card.face-up { border-color: var(--accent); background: rgba(124,58,237,.15); font-size: 1.8rem; }
+.mem-card.matched { border-color: var(--green); background: rgba(16,185,129,.15); animation: matched .4s ease; }
+
+@keyframes matched {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.word-display {
+  text-align: center;
+  padding: 30px 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 14px 0;
+}
+
+.word-big {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.syllable {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent2);
+}
+
+.progress-bar-wrap {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  transition: width .3s ease;
+}
+
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: .9rem;
+  font-weight: 600;
+  z-index: 999;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5);
+}
+
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.stat-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-val { font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; }
+.stat-lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-top: 3px; }
+
+@media(max-width: 500px) {
+  .tab { padding: 7px 10px; font-size: .75rem; }
+  .brand { font-size: 1.1rem; }
+  .panel-title { font-size: 1.3rem; }
+  .letter-big { font-size: 4.5rem; }
+  .timer-display { font-size: 3rem; }
+  .score-big { font-size: 3rem; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">Fono<span>PRO</span></div>
+    <nav class="nav-tabs">
+      <button class="tab active" onclick="mudarAba('stop',this)">🎲 STOP</button>
+      <button class="tab" onclick="mudarAba('flu',this)">💬 Fluência</button>
+      <button class="tab" onclick="mudarAba('ler',this)">📖 Leitura</button>
+      <button class="tab" onclick="mudarAba('mem',this)">🧠 Memória</button>
+      <button class="tab" onclick="mudarAba('aud',this)">👂 Auditivo</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- STOP -->
+<div class="panel active" id="stop">
+  <div class="panel-hero">
+    <div class="panel-icon icon-stop">🎲</div>
+    <div>
+      <div class="panel-title">Jogo STOP</div>
+      <div class="panel-desc">15 categorias. 45 segundos. Sem moleza — cada campo vazio é ponto perdido.</div>
+    </div>
+  </div>
+
+  <div class="card" id="stopConfig">
+    <div class="config-grid">
+      <div>
+        <div class="field-label">Dificuldade</div>
+        <select id="stopDif">
+          <option value="1">🟢 Fácil — 5 categorias</option>
+          <option value="2">🟡 Médio — 8 categorias</option>
+          <option value="3">🔴 Difícil — 12 categorias</option>
+          <option value="4" selected>⚫ Extremo — 15 categorias</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Tempo</div>
+        <select id="stopTempo">
+          <option value="30">30 segundos 🔥</option>
+          <option value="45" selected>45 segundos ⚡</option>
+          <option value="60">1 minuto</option>
+          <option value="90">1 min 30 seg</option>
+          <option value="0">Sem limite</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="iniciarStop()">▶ COMEÇAR STOP</button>
+  </div>
+
+  <div id="stopGame" style="display:none">
+    <div class="card">
+      <div class="letter-display">
+        <div class="letter-label">Letra da rodada</div>
+        <div class="letter-big" id="stopLetra">A</div>
+      </div>
+      <div class="timer-display" id="stopTimer">1:30</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="stopProg" style="width:100%"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="field-label" style="margin-bottom:14px;">Categorias — use a letra <span id="stopLetraRef" style="color:var(--accent)">A</span></div>
+      <div class="stop-grid" id="stopForm"></div>
+      <button class="btn-primary btn-stop" onclick="finalizarStop()" style="margin-top:8px">🛑 PARAR & PONTUAR</button>
+    </div>
+  </div>
+
+  <div id="stopResultado" style="display:none"></div>
+</div>
+
+<!-- FLUÊNCIA -->
+<div class="panel" id="flu">
+  <div class="panel-hero">
+    <div class="panel-icon icon-flu">💬</div>
+    <div>
+      <div class="panel-title">Fluência Verbal</div>
+      <div class="panel-desc">Nível extremo. 45 segundos. Palavras raras e obscuras — quanto você realmente sabe?</div>
+    </div>
+  </div>
+
+  <div class="card" id="fluConfig">
+    <div class="config-grid">
+      <div>
+        <div class="field-label">Dificuldade</div>
+        <select id="fluDif">
+          <option value="1">🟢 Fácil</option>
+          <option value="2">🟡 Médio</option>
+          <option value="3">🔴 Difícil</option>
+          <option value="4" selected>⚫ Extremo</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Categoria</div>
+        <select id="fluCat">
+          <option value="0">🐾 Animais</option>
+          <option value="1">🍓 Frutas</option>
+          <option value="2">🎨 Cores</option>
+          <option value="3">🌍 Países</option>
+          <option value="4">🏙️ Cidades</option>
+          <option value="5">👔 Profissões</option>
+          <option value="6">🍽️ Comidas</option>
+          <option value="7">⚽ Esportes</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <div class="field-label">Duração</div>
+      <select id="fluTempo">
+        <option value="30">30 segundos 🔥</option>
+        <option value="45" selected>45 segundos ⚡</option>
+        <option value="60">1 minuto</option>
+        <option value="90">1 min 30 seg</option>
+      </select>
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn-primary btn-cyan" id="fluBtn" onclick="toggleFlu()">🎤 COMEÇAR</button>
+    </div>
+  </div>
+
+  <div id="fluAtivo" style="display:none">
+    <div class="card" style="text-align:center">
+      <div class="field-label">Tempo restante</div>
+      <div class="timer-display" id="fluTimer">1:00</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="fluProg" style="width:100%;background:linear-gradient(90deg,#0891b2,#06b6d4)"></div></div>
+      <div style="margin-top:10px;color:var(--muted);font-size:.85rem">🎤 Microfone ativo — fale agora!</div>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Palavras reconhecidas</div>
+      <div class="chips-area" id="fluChips"></div>
+      <div class="info-bar" style="margin-top:10px">
+        <div class="info-stat">
+          <div class="info-stat-val" id="fluCount">0</div>
+          <div class="info-stat-label">Palavras</div>
+        </div>
+      </div>
+      <button class="btn-primary btn-stop" onclick="finalizarFlu()" style="margin-top:12px">🛑 ENCERRAR</button>
+    </div>
+  </div>
+
+  <div id="fluResultado" style="display:none"></div>
+</div>
+
+<!-- LEITURA -->
+<div class="panel" id="ler">
+  <div class="panel-hero">
+    <div class="panel-icon icon-ler">📖</div>
+    <div>
+      <div class="panel-title">Desafio de Leitura</div>
+      <div class="panel-desc">Textos de nível insano. 45 segundos. Pronuncie cada palavra corretamente — cada tropeço conta.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="config-grid">
+      <div>
+        <div class="field-label">Nível de dificuldade</div>
+        <select id="lerNivel" onchange="atualizarTextoLeitura()">
+          <option value="1">🟢 1 — Iniciante</option>
+          <option value="2">🟡 2 — Básico</option>
+          <option value="3">🟠 3 — Intermediário</option>
+          <option value="4">🔴 4 — Avançado</option>
+          <option value="5">⚫ 5 — Expert</option>
+          <option value="6">🌪️ 6 — Ultra</option>
+          <option value="7" selected>💀 7 — Insano</option>
+          <option value="8">🌀 8 — Caótico</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Tempo de leitura</div>
+        <select id="lerTempoCfg">
+          <option value="30">30 segundos 🔥</option>
+          <option value="45" selected>45 segundos ⚡</option>
+          <option value="60">1 minuto</option>
+          <option value="90">1 min 30 seg</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-label" style="margin-top:4px">Texto para leitura</div>
+    <div id="lerTexto" class="reading-text"></div>
+    <button class="btn-primary btn-amber" id="lerBtn" onclick="toggleLer()">▶ COMEÇAR LEITURA</button>
+
+    <div id="lerAtivo" style="display:none;margin-top:16px">
+      <div class="info-bar">
+        <div class="info-stat">
+          <div class="info-stat-val" id="lerTempo">0:00</div>
+          <div class="info-stat-label">Tempo</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val" id="lerPals">0</div>
+          <div class="info-stat-label">Palavras</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val" id="lerPPM">—</div>
+          <div class="info-stat-label">Pal/min</div>
+        </div>
+      </div>
+      <button class="btn-primary btn-stop" onclick="finalizarLer()" style="margin-top:10px">🛑 ENCERRAR</button>
+    </div>
+  </div>
+
+  <div id="lerResultado" style="display:none"></div>
+</div>
+
+<!-- MEMÓRIA -->
+<div class="panel" id="mem">
+  <div class="panel-hero">
+    <div class="panel-icon icon-mem">🧠</div>
+    <div>
+      <div class="panel-title">Memória Visual</div>
+      <div class="panel-desc">24 cartas. Você tem 90 segundos. Cartas viram de volta em 600ms — não pisque.</div>
+    </div>
+  </div>
+
+  <div class="card" id="memConfig">
+    <div class="config-grid">
+      <div>
+        <div class="field-label">Grade</div>
+        <select id="memGrade">
+          <option value="2">2×2 — 4 cartas</option>
+          <option value="3">3×3 — 9 cartas</option>
+          <option value="4">4×4 — 16 cartas</option>
+          <option value="5">5×4 — 20 cartas</option>
+          <option value="6" selected>6×4 — 24 cartas 💀</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Tema</div>
+        <select id="memTema">
+          <option value="0">🐾 Animais</option>
+          <option value="1">🍎 Frutas</option>
+          <option value="2">⚽ Esportes</option>
+          <option value="3">🎭 Objetos</option>
+          <option value="4">🌍 Natureza</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary btn-green" onclick="iniciarMem()">▶ INICIAR JOGO</button>
+  </div>
+
+  <div id="memGame" style="display:none">
+    <div class="card">
+      <div class="info-bar">
+        <div class="info-stat">
+          <div class="info-stat-val" id="memTimer">1:30</div>
+          <div class="info-stat-label">⏱ Limite</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val" id="memTentativas">0</div>
+          <div class="info-stat-label">Tentativas</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val" id="memPares">0</div>
+          <div class="info-stat-label">Pares ✓</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="memProg" style="width:0%;background:linear-gradient(90deg,#059669,#10b981)"></div></div>
+    </div>
+    <div id="memGrid" class="memory-grid" style="grid-template-columns: repeat(4, 1fr)"></div>
+    <button class="btn-primary btn-outline" onclick="iniciarMem()" style="margin-top:12px">↺ Novo jogo</button>
+  </div>
+
+  <div id="memResultado" style="display:none"></div>
+</div>
+
+<!-- AUDITIVO -->
+<div class="panel" id="aud">
+  <div class="panel-hero">
+    <div class="panel-icon icon-aud">👂</div>
+    <div>
+      <div class="panel-title">Treino Auditivo</div>
+      <div class="panel-desc">20 questões. Dificuldade máxima. A palavra toca uma vez — não tem replay.</div>
+    </div>
+  </div>
+
+  <div class="card" id="audConfig">
+    <div class="config-grid">
+      <div>
+        <div class="field-label">Modo</div>
+        <select id="audModo">
+          <option value="sil">Contar sílabas</option>
+          <option value="ini">Letra inicial</option>
+          <option value="fim">Letra final</option>
+          <option value="pal" selected>Identidade de palavra 💀</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Dificuldade</div>
+        <select id="audDif">
+          <option value="1">🟢 Fácil</option>
+          <option value="2">🟡 Médio</option>
+          <option value="3" selected>🔴 Difícil</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="field-label">Número de questões</div>
+      <select id="audQtd">
+        <option value="5">5 questões</option>
+        <option value="10">10 questões</option>
+        <option value="20" selected>20 questões 🔥</option>
+      </select>
+    </div>
+    <button class="btn-primary btn-rose" onclick="iniciarAud()" style="margin-top:14px">▶ COMEÇAR TREINO</button>
+  </div>
+
+  <div id="audGame" style="display:none">
+    <div class="card">
+      <div class="info-bar">
+        <div class="info-stat">
+          <div class="info-stat-val" id="audQ">1/10</div>
+          <div class="info-stat-label">Questão</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val" id="audAcertos">0</div>
+          <div class="info-stat-label">Acertos</div>
+        </div>
+        <div class="info-stat">
+          <div class="info-stat-val" id="audTimer">0:00</div>
+          <div class="info-stat-label">Tempo</div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="audProg" style="width:0%;background:linear-gradient(90deg,#e11d48,#f43f5e)"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="field-label" id="audPergunta">Quantas sílabas tem a palavra?</div>
+      <div class="word-display" id="audWordDisplay">
+        <div class="word-big" id="audPalavra">—</div>
+      </div>
+      <div class="syllable-display" id="audSilabas" style="display:none"></div>
+      <div id="audOpcoes" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"></div>
+      <div id="audFeedback" style="margin-top:12px;display:none"></div>
+    </div>
+  </div>
+
+  <div id="audResultado" style="display:none"></div>
+</div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ==================== DADOS ====================
+
+const STOP_DADOS = {
+  1:{cats:['Nome','Animal','Cor','Fruta','País'],pals:{nome:['joão','maria','josé','pedro','ana','carlos','bruno','alice','bianca','rafael','lucas','sofia','gabriel','valentina','laura'],animal:['gato','cão','rato','pato','cobra','leão','tigre','elefante','girafa','zebra','coelho','galinha','porco','vaca','cavalo'],cor:['branco','azul','vermelho','verde','amarelo','rosa','roxo','preto','cinza','laranja','marrom','bege','dourado','prata','lilás'],fruta:['banana','maçã','laranja','morango','melancia','uva','abacaxi','pêssego','kiwi','manga','goiaba','melão','cereja','ameixa','limão'],país:['brasil','argentina','méxico','japão','alemanha','frança','itália','espanha','canadá','china','índia','austrália','rússia','turquia','grécia']}},
+  2:{cats:['Nome','Animal','Cor','Fruta','País','Cidade','Marca','Profissão'],pals:{nome:['joão','maria','josé','pedro','ana','carlos','bruno','alice','bianca','diego','rafael','fernando','isabel','jessica','lucas'],animal:['gato','cão','rato','pato','cobra','leão','tigre','elefante','girafa','zebra','coelho','galinha','porco','vaca','cavalo'],cor:['branco','azul','vermelho','verde','amarelo','rosa','roxo','preto','cinza','laranja','marrom','bege','pink','navy','gold'],fruta:['banana','maçã','laranja','morango','melancia','uva','abacaxi','pêssego','kiwi','manga','goiaba','melão','cereja','ameixa','framboesa'],país:['brasil','argentina','méxico','japão','alemanha','frança','itália','espanha','canadá','china','índia','austrália','rússia','turquia','grécia'],cidade:['barueri','sãopaulo','riodejaneiro','brasília','salvador','recife','manaus','curitiba','portoalegre','belém','goiânia','cuiabá'],marca:['bmw','ford','chevrolet','fiat','volkswagen','toyota','honda','hyundai','renault','peugeot','nissan','kia','mazda','subaru','volvo'],profissão:['barbeiro','chef','doutor','professor','engenheiro','psicólogo','advogado','contador','encanador','eletricista','pedreiro','carpinteiro','jardineiro','motorista','médico']}},
+  3:{cats:['Nome','Animal','Cor','Fruta','País','Cidade','Marca','Profissão','Verbo','Objeto','Comida','Bebida'],pals:{nome:['joão','maria','josé','pedro','ana','carlos','bruno','alice','bianca','diego'],animal:['gato','cão','cobra','leão','tigre','elefante','girafa','zebra','coelho','cavalo'],cor:['branco','azul','vermelho','verde','amarelo','rosa','roxo','preto','cinza','laranja'],fruta:['banana','maçã','laranja','morango','melancia','uva','abacaxi','kiwi','manga','goiaba'],país:['brasil','argentina','méxico','japão','alemanha','frança','itália','espanha','canadá','china'],cidade:['barueri','sãopaulo','riodejaneiro','brasília','salvador','recife','manaus','curitiba','portoalegre','belém'],marca:['bmw','ford','chevrolet','fiat','volkswagen','toyota','honda','hyundai','renault','peugeot'],profissão:['barbeiro','chef','doutor','professor','engenheiro','psicólogo','advogado','contador','encanador','eletricista'],verbo:['correr','pular','comer','beber','dormir','acordar','andar','falar','ouvir','escrever'],objeto:['mesa','cadeira','cama','porta','janela','espelho','relógio','lâmpada','tapete','sofá'],comida:['biscoito','pão','arroz','feijão','macarrão','pizza','hambúrguer','frango','salada','sopa'],bebida:['água','café','suco','leite','chá','refrigerante','vinho','cerveja','iogurte','achocolatado']}},
+  4:{cats:['Nome','Animal','Cor','Fruta','País','Cidade','Marca','Profissão','Verbo','Objeto','Comida','Bebida','Flor','Esporte','Instrumento'],pals:{nome:['joão','maria','josé','pedro','ana','carlos','bruno','alice','bianca','diego'],animal:['gato','cão','cobra','leão','tigre','elefante','girafa','zebra','coelho','cavalo'],cor:['branco','azul','vermelho','verde','amarelo','rosa','roxo','preto','cinza','laranja'],fruta:['banana','maçã','laranja','morango','melancia','uva','abacaxi','kiwi','manga','goiaba'],país:['brasil','argentina','méxico','japão','alemanha','frança','itália','espanha','canadá','china'],cidade:['barueri','sãopaulo','riodejaneiro','brasília','salvador','recife','manaus','curitiba','portoalegre','belém'],marca:['bmw','ford','chevrolet','fiat','volkswagen','toyota','honda','hyundai','renault','peugeot'],profissão:['barbeiro','chef','doutor','professor','engenheiro','psicólogo','advogado','contador','encanador','eletricista'],verbo:['correr','pular','comer','beber','dormir','acordar','andar','falar','ouvir','escrever'],objeto:['mesa','cadeira','cama','porta','janela','espelho','relógio','lâmpada','tapete','sofá'],comida:['biscoito','pão','arroz','feijão','macarrão','pizza','hambúrguer','frango','salada','sopa'],bebida:['água','café','suco','leite','chá','refrigerante','vinho','cerveja','iogurte','achocolatado'],flor:['rosa','tulipa','girassol','margarida','orquídea','lótus','azaleia','íris','peônia','gérbera'],esporte:['futebol','basquete','tênis','natação','atletismo','vôlei','surfe','boxe','judô','ginástica'],instrumento:['violão','piano','flauta','tambor','trompete','saxofone','violino','harpa','gaita','sanfona']}}
+};
+
+const FLU_DADOS = {
+  1:{0:['gato','cão','rato','pato','cobra'],1:['maçã','banana','laranja','morango','uva'],2:['branco','azul','vermelho','verde','amarelo'],3:['brasil','argentina','méxico','japão','canadá'],4:['barueri','sãopaulo','riodejaneiro','brasília','salvador'],5:['professor','médico','engenheiro','advogado','chef'],6:['pizza','arroz','macarrão','frango','pão'],7:['futebol','basquete','tênis','natação','vôlei']},
+  2:{0:['elefante','girafa','tigre','leão','zebra'],1:['melancia','abacaxi','pêssego','kiwi','manga'],2:['rosa','roxo','cinza','marrom','bege'],3:['tailândia','vietnã','indonésia','filipinas','malásia'],4:['florianópolis','goiânia','fortaleza','natal','teresina'],5:['cardiologista','dentista','psicólogo','fisioterapeuta','nutricionista'],6:['hambúrguer','sushi','lasanha','risoto','churrasco'],7:['atletismo','ciclismo','esqui','surfe','ginástica']},
+  3:{0:['ornitorrinco','equidna','pangolim','axolote','tardigrade'],1:['carambola','cupuaçu','pitanga','açaí','caju'],2:['turquesa','magenta','escarlate','carmesim','âmbar'],3:['azerbaijão','cazaquistão','quirguistão','tadjiquistão','uzbequistão'],4:['uberlândia','araraquara','ribeirão preto','franca','divinópolis'],5:['oftalmologista','dermatologista','gastroenterologista','pneumologista','nefrologista'],6:['ceviche','escargot','foie gras','ramen','tempura'],7:['esgrima','hipismo','polo','críquete','remo']},
+  4:{0:['quoll','numbat','tasmanian devil','potoroo','bandicoot'],1:['jabuticaba','umbu','murici','juçara','pequi'],2:['ultramarino','tumbaga','vermelhão','puce','gainsboro'],3:['timor-leste','nauru','palau','kiribati','tuvalu'],4:['governador valadares','sete lagoas','três corações','pouso alegre','varginha'],5:['fisiologista','oncologista','hepatologista','endocrinologista','reumatologista'],6:['baozi','khachapuri','injera','pierogi','pão de queijo mineiro'],7:['synchronized swimming','water polo','modern pentathlon','biathlon','luge']}
+};
+
+const LER_TXTS = {
+  1:'O gato dorme. O cão late. A casa é grande. O sol brilha forte hoje.',
+  2:'João acordou cedo e foi à escola de bicicleta. Maria estava esperando na porta com um livro na mão.',
+  3:'A biblioteca municipal oferecia uma coleção de livros fascinantes sobre história, ciência e literatura. Os frequentadores liam atentamente durante horas, absorvendo conhecimento.',
+  4:'A aquisição fonológica em crianças demonstra desenvolvimento progressivo e complexo. Pesquisadores investigam os mecanismos neurológicos subjacentes ao processamento cognitivo da linguagem oral.',
+  5:'Nas profundezas insondáveis da consciência fenomenológica desdobra-se o transcendental emaranhado de percepções obnubiladas pela nebulosidade epistemológica contemporânea.',
+  6:'Qual não foi minha surpresa ao vislumbrar, através dos umbráculos da floresta intocada, uma silhueta etérea que parecia flutuar como espectro translúcido entre as sombras crepusculares.',
+  7:'A fenomenologia da existência transcendental perpassa os dedalíferos caminhos da ontologia heideggeriana, reverberando através dos estratos diafanicamente estruturados da consciência coletiva.',
+  8:'Synchroclástica vortex-inversiva desintegrando-congregam-se nos labirínticos tétanos da omnipotencialidade semântica vítrea quasiconsciência flogística reverberante hipercognoscitiva.'
+};
+
+const MEM_TEMAS = {
+  0:['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐙','🐬','🦋','🦜','🦩','🦚','🐘','🦒','🦓','🦏'],
+  1:['🍎','🍊','🍋','🍇','🍓','🫐','🍈','🍑','🥭','🍍','🥝','🍒','🍌','🍐','🫒','🍅','🥑','🍆','🌽','🥕','🧄','🥦','🫑','🍄'],
+  2:['⚽','🏀','🏈','⚾','🥎','🏐','🏉','🥏','🎾','🏸','🏒','🏓','🏸','🥊','🥋','🤸','🏊','🚴','🏇','⛷️','🏂','🤺','🏋️','🤼'],
+  3:['🎸','🎹','🎺','🎷','🥁','🪘','🎻','🪗','🎵','🎤','📱','💻','⌚','📷','🔭','🔬','🎭','🎨','🎬','🎮','🧩','🎲','🀄','🎯'],
+  4:['🌸','🌺','🌻','🌹','🌷','💐','🌴','🌳','🌵','🍀','🍁','🍂','🌊','🏔️','🌋','🌈','☀️','🌙','⭐','🌊','🦋','🐝','🌿','🍃']
+};
+
+const AUD_PALAVRAS = {
+  1:[{p:'gato',s:2,i:'g',f:'o'},{p:'casa',s:2,i:'c',f:'a'},{p:'pato',s:2,i:'p',f:'o'},{p:'bolo',s:2,i:'b',f:'o'},{p:'cama',s:2,i:'c',f:'a'},{p:'dedo',s:2,i:'d',f:'o'},{p:'fada',s:2,i:'f',f:'a'},{p:'lata',s:2,i:'l',f:'a'},{p:'medo',s:2,i:'m',f:'o'},{p:'nata',s:2,i:'n',f:'a'},{p:'rato',s:2,i:'r',f:'o'},{p:'suco',s:2,i:'s',f:'o'},{p:'tapa',s:2,i:'t',f:'a'},{p:'vaca',s:2,i:'v',f:'a'},{p:'xale',s:2,i:'x',f:'e'}],
+  2:[{p:'banana',s:3,i:'b',f:'a'},{p:'cavalo',s:3,i:'c',f:'o'},{p:'janela',s:3,i:'j',f:'a'},{p:'tomate',s:3,i:'t',f:'e'},{p:'caçula',s:3,i:'c',f:'a'},{p:'palito',s:3,i:'p',f:'o'},{p:'melão',s:2,i:'m',f:'o'},{p:'gavião',s:3,i:'g',f:'o'},{p:'bordado',s:3,i:'b',f:'o'},{p:'garoto',s:3,i:'g',f:'o'},{p:'tapete',s:3,i:'t',f:'e'},{p:'cabelo',s:3,i:'c',f:'o'},{p:'laranja',s:3,i:'l',f:'a'},{p:'macaco',s:3,i:'m',f:'o'},{p:'sapato',s:3,i:'s',f:'o'}],
+  3:[{p:'elefante',s:4,i:'e',f:'e'},{p:'macarrão',s:3,i:'m',f:'o'},{p:'biblioteca',s:5,i:'b',f:'a'},{p:'computador',s:4,i:'c',f:'r'},{p:'chocolate',s:4,i:'c',f:'e'},{p:'refrigerante',s:5,i:'r',f:'e'},{p:'extraordinário',s:7,i:'e',f:'o'},{p:'televisão',s:4,i:'t',f:'o'},{p:'fotografia',s:5,i:'f',f:'a'},{p:'arquitetura',s:5,i:'a',f:'a'},{p:'comunicação',s:5,i:'c',f:'o'},{p:'psicologia',s:5,i:'p',f:'a'},{p:'universidade',s:6,i:'u',f:'e'},{p:'administração',s:6,i:'a',f:'o'},{p:'responsabilidade',s:7,i:'r',f:'e'}]
+};
+
+let _toast;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toast);
+  _toast = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function mudarAba(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ==================== STOP ====================
+
+let stopTimerInterval, stopSecsTotal, stopSecsLeft;
+
+function iniciarStop() {
+  const dif = document.getElementById('stopDif').value;
+  const dados = STOP_DADOS[dif];
+  const ltrs = 'ABCDEFGIJLMNOPQRSTUVXZ';
+  const letra = ltrs[Math.floor(Math.random() * ltrs.length)];
+  const tempo = parseInt(document.getElementById('stopTempo').value);
+
+  stopSecsTotal = tempo || 9999;
+  stopSecsLeft = stopSecsTotal;
+
+  document.getElementById('stopLetra').textContent = letra;
+  document.getElementById('stopLetraRef').textContent = letra;
+  document.getElementById('stopConfig').style.display = 'none';
+  document.getElementById('stopGame').style.display = '';
+  document.getElementById('stopResultado').style.display = 'none';
+
+  const form = document.getElementById('stopForm');
+  form.innerHTML = '';
+  dados.cats.forEach((cat, i) => {
+    const d = document.createElement('div');
+    d.className = 'stop-field';
+    const catKey = cat.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    d.innerHTML = `<div class="stop-field-label">${cat}</div><input type="text" id="si${i}" placeholder="${letra}..." data-cat="${catKey}">`;
+    form.appendChild(d);
+  });
+  document.getElementById('si0').focus();
+
+  clearInterval(stopTimerInterval);
+  if (tempo > 0) {
+    stopTimerInterval = setInterval(() => {
+      stopSecsLeft--;
+      const m = Math.floor(stopSecsLeft/60);
+      const s = stopSecsLeft%60;
+      document.getElementById('stopTimer').textContent = m+':'+(s<10?'0':'')+s;
+      const pct = (stopSecsLeft/stopSecsTotal)*100;
+      document.getElementById('stopProg').style.width = pct+'%';
+      if (stopSecsLeft<=15) document.getElementById('stopTimer').classList.add('urgent');
+      if (stopSecsLeft<=0) { clearInterval(stopTimerInterval); finalizarStop(); }
+    }, 1000);
+  } else {
+    document.getElementById('stopTimer').textContent = '∞';
+  }
+}
+
+function finalizarStop() {
+  clearInterval(stopTimerInterval);
+  const dif = document.getElementById('stopDif').value;
+  const dados = STOP_DADOS[dif];
+  const letra = document.getElementById('stopLetra').textContent.toLowerCase();
+
+  document.getElementById('stopGame').style.display = 'none';
+  document.getElementById('stopConfig').style.display = '';
+
+  let pts = 0, html = '<div style="margin-bottom:16px">';
+  const inputs = document.querySelectorAll('#stopForm input');
+  inputs.forEach((inp, i) => {
+    const cat = inp.getAttribute('data-cat');
+    const val = inp.value.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const catKey = Object.keys(dados.pals).find(k => k.toLowerCase().startsWith(cat.slice(0,3))) || cat;
+    let ok = false;
+    if (val && val[0] === letra && dados.pals[catKey]) {
+      ok = dados.pals[catKey].some(p => p.normalize('NFD').replace(/[\u0300-\u036f]/g,'') === val);
+    }
+    pts += ok ? 10 : 0;
+    html += `<div class="result-row ${ok?'ok':'bad'}">
+      <span class="result-icon">${ok?'✅':'❌'}</span>
+      <span class="result-cat">${inp.previousElementSibling.textContent}</span>
+      <span class="result-val">${inp.value||'—'}</span>
+    </div>`;
+  });
+  html += '</div>';
+
+  const max = dados.cats.length * 10;
+  const pct = Math.round((pts/max)*100);
+  const grade = pct>=100?'S':pct>=90?'A':pct>=75?'B':pct>=50?'C':'D';
+  const msg = grade==='S'?'Perfeito! 🔥':grade==='A'?'Excelente! 💪':grade==='B'?'Muito bom! 👏':grade==='C'?'Continue praticando 📚':'Tente novamente 💡';
+
+  document.getElementById('stopResultado').innerHTML = `
+    <div class="score-card">
+      <div class="grade-badge grade-${grade}">${grade}</div>
+      <div class="score-big">${pts}/${max}</div>
+      <div class="score-label">${pct}% de acerto · ${msg}</div>
+      ${html}
+      <button class="btn-primary" onclick="iniciarStop()" style="margin-top:16px">↺ Jogar novamente</button>
+    </div>
+  `;
+  document.getElementById('stopResultado').style.display = '';
+  toast(`✅ ${pts} pontos — Nota ${grade}!`);
+}
+
+// ==================== FLUÊNCIA ====================
+
+let fluPlaying = false, fluTimerInt, fluRecObj, fluSecsLeft, fluSecsTotal;
+
+function toggleFlu() {
+  if (fluPlaying) { finalizarFlu(); return; }
+  iniciarFlu();
+}
+
+function iniciarFlu() {
+  try {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('🎤 Microfone não suportado neste navegador'); return; }
+    fluPlaying = true;
+
+    fluSecsTotal = parseInt(document.getElementById('fluTempo').value);
+    fluSecsLeft = fluSecsTotal;
+
+    document.getElementById('fluBtn').textContent = '🛑 PARAR';
+    document.getElementById('fluConfig').style.display = 'none';
+    document.getElementById('fluAtivo').style.display = '';
+    document.getElementById('fluChips').innerHTML = '';
+    document.getElementById('fluCount').textContent = '0';
+    document.getElementById('fluResultado').style.display = 'none';
+
+    const pals = new Set();
+
+    clearInterval(fluTimerInt);
+    fluTimerInt = setInterval(() => {
+      fluSecsLeft--;
+      const m = Math.floor(fluSecsLeft/60);
+      const s = fluSecsLeft%60;
+      document.getElementById('fluTimer').textContent = m+':'+(s<10?'0':'')+s;
+      document.getElementById('fluProg').style.width = (fluSecsLeft/fluSecsTotal*100)+'%';
+      if (fluSecsLeft<=10) document.getElementById('fluTimer').classList.add('urgent');
+      if (fluSecsLeft<=0) { clearInterval(fluTimerInt); finalizarFlu(); }
+    }, 1000);
+
+    const rec = new SR();
+    rec.lang = 'pt-BR';
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    rec.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) {
+          const transcript = e.results[i][0].transcript;
+          const words = transcript
+            .toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z\s]/g, '')
+            .split(/\s+/)
+            .filter(w => w.length >= 2);
+
+          words.forEach(w => {
+            if (!pals.has(w)) {
+              pals.add(w);
+              const originalWord = transcript.toLowerCase().split(/\s+/).find(orig =>
+                orig.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'') === w
+              ) || w;
+              const chip = document.createElement('span');
+              chip.className = 'chip';
+              chip.textContent = originalWord;
+              document.getElementById('fluChips').appendChild(chip);
+              document.getElementById('fluCount').textContent = pals.size;
+            }
+          });
+        }
+      }
+    };
+    rec.onend = () => { if (fluPlaying) rec.start(); };
+    window.fluRec = rec;
+    rec.start();
+    toast('🎤 Fale agora!');
+  } catch(e) { toast('Erro: '+e.message); }
+}
+
+function finalizarFlu() {
+  fluPlaying = false;
+  clearInterval(fluTimerInt);
+  if (window.fluRec) window.fluRec.stop();
+  document.getElementById('fluBtn').textContent = '🎤 COMEÇAR';
+  document.getElementById('fluConfig').style.display = '';
+  document.getElementById('fluAtivo').style.display = 'none';
+
+  const total = document.querySelectorAll('#fluChips .chip').length;
+  const nota = total>=30?'S':total>=22?'A':total>=15?'B':total>=8?'C':'D';
+  document.getElementById('fluResultado').innerHTML = `
+    <div class="score-card">
+      <div class="grade-badge grade-${nota}">${nota}</div>
+      <div class="score-big">${total}</div>
+      <div class="score-label">palavras diferentes em ${fluSecsTotal}s</div>
+      <div class="stats-row" style="margin-top:16px">
+        <div class="stat-box"><div class="stat-val">${total}</div><div class="stat-lbl">Palavras</div></div>
+        <div class="stat-box"><div class="stat-val">${Math.round(total/(fluSecsTotal/60))}</div><div class="stat-lbl">Por minuto</div></div>
+        <div class="stat-box"><div class="stat-val">${nota}</div><div class="stat-lbl">Nota</div></div>
+      </div>
+      <button class="btn-primary btn-cyan" onclick="iniciarFlu()" style="margin-top:16px">↺ Tentar novamente</button>
+    </div>
+  `;
+  document.getElementById('fluResultado').style.display = '';
+  toast(`✅ ${total} palavras!`);
+}
+
+// ==================== LEITURA ====================
+
+let lerPlaying = false, lerTimerInt, lerRecObj, lerSecs, lerPalavras, lerTempoTotal;
+
+function toggleLer() {
+  if (lerPlaying) { finalizarLer(); return; }
+  iniciarLer();
+}
+
+function iniciarLer() {
+  try {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('🎤 Microfone não suportado'); return; }
+    lerPlaying = true;
+    lerSecs = 0;
+    lerPalavras = 0;
+    lerTempoTotal = parseInt(document.getElementById('lerTempoCfg').value);
+
+    document.getElementById('lerBtn').textContent = '🛑 PARAR';
+    document.getElementById('lerAtivo').style.display = '';
+    document.getElementById('lerResultado').style.display = 'none';
+    document.getElementById('lerPals').textContent = '0';
+    document.getElementById('lerPPM').textContent = '—';
+
+    clearInterval(lerTimerInt);
+    lerTimerInt = setInterval(() => {
+      lerSecs++;
+      const m = Math.floor(lerSecs/60);
+      const s = lerSecs%60;
+      document.getElementById('lerTempo').textContent = m+':'+(s<10?'0':'')+s;
+      if (lerSecs>0) document.getElementById('lerPPM').textContent = Math.round((lerPalavras/lerSecs)*60);
+      if (lerSecs>=lerTempoTotal) { clearInterval(lerTimerInt); finalizarLer(); }
+    }, 1000);
+
+    const rec = new SR();
+    rec.lang = 'pt-BR';
+    rec.continuous = true;
+    rec.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) {
+          lerPalavras += e.results[i][0].transcript.split(/\s+/).filter(w=>w).length;
+          document.getElementById('lerPals').textContent = lerPalavras;
+        }
+      }
+    };
+    rec.onend = () => { if (lerPlaying) rec.start(); };
+    window.lerRec = rec;
+    rec.start();
+    toast('📖 Comece a ler!');
+  } catch(e) { toast('Erro: '+e.message); }
+}
+
+function finalizarLer() {
+  lerPlaying = false;
+  clearInterval(lerTimerInt);
+  if (window.lerRec) window.lerRec.stop();
+  document.getElementById('lerBtn').textContent = '▶ COMEÇAR LEITURA';
+  document.getElementById('lerAtivo').style.display = 'none';
+
+  const ppm = lerSecs>0?Math.round((lerPalavras/lerSecs)*60):0;
+  const nota = ppm>=160?'S':ppm>=140?'A':ppm>=110?'B':ppm>=80?'C':'D';
+  const feedback = nota==='S'?'Leitura excepcional! 🚀':nota==='A'?'Excelente fluência! 💪':nota==='B'?'Boa velocidade! 👏':nota==='C'?'Pratique mais para melhorar 📚':'Continue treinando 💡';
+
+  document.getElementById('lerResultado').innerHTML = `
+    <div class="score-card">
+      <div class="grade-badge grade-${nota}">${nota}</div>
+      <div class="score-big">${ppm}</div>
+      <div class="score-label">palavras por minuto · ${feedback}</div>
+      <div class="stats-row" style="margin-top:16px">
+        <div class="stat-box"><div class="stat-val">${lerPalavras}</div><div class="stat-lbl">Total palavras</div></div>
+        <div class="stat-box"><div class="stat-val">${lerSecs}s</div><div class="stat-lbl">Duração</div></div>
+        <div class="stat-box"><div class="stat-val">${ppm}</div><div class="stat-lbl">Pal/min</div></div>
+      </div>
+      <button class="btn-primary btn-amber" onclick="iniciarLer()" style="margin-top:16px">↺ Tentar novamente</button>
+    </div>
+  `;
+  document.getElementById('lerResultado').style.display = '';
+  toast(`✅ ${ppm} palavras/min!`);
+}
+
+function atualizarTextoLeitura() {
+  const niv = document.getElementById('lerNivel').value;
+  document.getElementById('lerTexto').textContent = LER_TXTS[niv];
+}
+
+// ==================== MEMÓRIA ====================
+
+let memFlipped = [], memMatched = 0, memTotalPairs, memAttempts, memSecs, memTimerInt;
+
+function iniciarMem() {
+  const gradeVal = parseInt(document.getElementById('memGrade').value);
+  const tema = parseInt(document.getElementById('memTema').value);
+  const emojis = MEM_TEMAS[tema];
+
+  let cols = gradeVal, rows = gradeVal;
+  if (gradeVal===5) { cols=5; rows=4; }
+  if (gradeVal===6) { cols=6; rows=4; }
+  const total = cols*rows;
+  const pairs = Math.floor(total/2);
+
+  const cards = [];
+  for (let i=0; i<pairs; i++) {
+    cards.push(emojis[i%emojis.length], emojis[i%emojis.length]);
+  }
+  if (total%2===1) cards.push('⭐');
+  cards.sort(()=>Math.random()-.5);
+
+  memFlipped = [];
+  memMatched = 0;
+  memTotalPairs = pairs;
+  memAttempts = 0;
+  memSecs = 0;
+  const MEM_LIMIT = 90;
+
+  clearInterval(memTimerInt);
+  memTimerInt = setInterval(() => {
+    memSecs++;
+    const remaining = MEM_LIMIT - memSecs;
+    const m=Math.floor(Math.abs(remaining)/60), s=Math.abs(remaining)%60;
+    document.getElementById('memTimer').textContent = (remaining<0?'-':'')+m+':'+(s<10?'0':'')+s;
+    if (remaining<=10) document.getElementById('memTimer').style.color='var(--red)';
+    if (remaining<=0) { clearInterval(memTimerInt); mostrarResultadoMem(true); }
+  }, 1000);
+
+  document.getElementById('memConfig').style.display = 'none';
+  document.getElementById('memGame').style.display = '';
+  document.getElementById('memResultado').style.display = 'none';
+  document.getElementById('memTentativas').textContent = '0';
+  document.getElementById('memPares').textContent = '0';
+  document.getElementById('memProg').style.width = '0%';
+  document.getElementById('memTimer').style.color = 'inherit';
+
+  const grid = document.getElementById('memGrid');
+  grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+  grid.innerHTML = '';
+  cards.forEach((emoji, idx) => {
+    const card = document.createElement('div');
+    card.className = 'mem-card face-down';
+    card.dataset.emoji = emoji;
+    card.dataset.idx = idx;
+    card.textContent = emoji;
+    card.style.fontSize = '0';
+    card.onclick = () => flipCard(card);
+    grid.appendChild(card);
+  });
+}
+
+function flipCard(card) {
+  if (card.classList.contains('face-up') || card.classList.contains('matched') || memFlipped.length>=2) return;
+  card.classList.add('face-up');
+  card.style.fontSize = '';
+  memFlipped.push(card);
+
+  if (memFlipped.length===2) {
+    memAttempts++;
+    document.getElementById('memTentativas').textContent = memAttempts;
+    if (memFlipped[0].dataset.emoji===memFlipped[1].dataset.emoji) {
+      memFlipped.forEach(c=>c.classList.replace('face-up','matched'));
+      memFlipped = [];
+      memMatched++;
+      document.getElementById('memPares').textContent = memMatched;
+      document.getElementById('memProg').style.width = (memMatched/memTotalPairs*100)+'%';
+      if (memMatched===memTotalPairs) {
+        clearInterval(memTimerInt);
+        setTimeout(mostrarResultadoMem, 200);
+      } else { toast('Par encontrado! ✅'); }
+    } else {
+      setTimeout(() => {
+        memFlipped.forEach(c=>{ c.classList.remove('face-up'); c.style.fontSize='0'; });
+        memFlipped = [];
+      }, 400);
+    }
+  }
+}
+
+function mostrarResultadoMem(timeout=false) {
+  clearInterval(memTimerInt);
+  document.getElementById('memGame').style.display = 'none';
+  const m=Math.floor(memSecs/60), s=memSecs%60;
+  const tempoStr = m+':'+(s<10?'0':'')+s;
+  const eficiencia = memAttempts>0?Math.round((memMatched/memTotalPairs)*100):0;
+  const efAttempts = memAttempts>0?Math.round((memTotalPairs/memAttempts)*100):0;
+  const nota = !timeout&&efAttempts>=95?'S':!timeout&&efAttempts>=80?'A':!timeout&&efAttempts>=65?'B':!timeout&&efAttempts>=50?'C':'D';
+  const timeoutMsg = timeout?`<div style="color:var(--red);font-weight:700;margin-bottom:8px">⏰ TEMPO ESGOTADO! ${memMatched}/${memTotalPairs} pares encontrados</div>`:'';
+
+  document.getElementById('memResultado').innerHTML = `
+    <div class="score-card">
+      ${timeoutMsg}
+      <div class="grade-badge grade-${nota}">${nota}</div>
+      <div class="score-big">${timeout?memMatched+'/'+memTotalPairs:efAttempts+'%'}</div>
+      <div class="score-label">${timeout?'pares encontrados em 90s':'eficiência de tentativas'}</div>
+      <div class="stats-row" style="margin-top:16px">
+        <div class="stat-box"><div class="stat-val">${tempoStr}</div><div class="stat-lbl">Tempo</div></div>
+        <div class="stat-box"><div class="stat-val">${memAttempts}</div><div class="stat-lbl">Tentativas</div></div>
+        <div class="stat-box"><div class="stat-val">${nota}</div><div class="stat-lbl">Nota</div></div>
+      </div>
+      <button class="btn-primary btn-green" onclick="iniciarMem()" style="margin-top:16px">↺ Jogar novamente</button>
+      <button class="btn-primary btn-outline" onclick="document.getElementById('memConfig').style.display='';document.getElementById('memGame').style.display='none';document.getElementById('memResultado').style.display='none'" style="margin-top:8px">⚙️ Configurar</button>
+    </div>
+  `;
+  document.getElementById('memResultado').style.display = '';
+  toast(timeout?`⏰ Tempo! ${memMatched}/${memTotalPairs} pares`:`🧠 Nota ${nota} — ${efAttempts}% eficiência`);
+}
+
+// ==================== AUDITIVO ====================
+
+let audQuestoes, audAtual, audAcertos, audSecs, audTimerInt, audTotal;
+
+function iniciarAud() {
+  const modo = document.getElementById('audModo').value;
+  const dif = parseInt(document.getElementById('audDif').value);
+  audTotal = parseInt(document.getElementById('audQtd').value);
+  const pool = [...AUD_PALAVRAS[dif]].sort(()=>Math.random()-.5).slice(0, audTotal);
+
+  audQuestoes = pool.map(item => gerarQuestao(item, modo, dif));
+  audAtual = 0;
+  audAcertos = 0;
+  audSecs = 0;
+
+  clearInterval(audTimerInt);
+  audTimerInt = setInterval(() => {
+    audSecs++;
+    const m=Math.floor(audSecs/60), s=audSecs%60;
+    document.getElementById('audTimer').textContent = m+':'+(s<10?'0':'')+s;
+  }, 1000);
+
+  document.getElementById('audConfig').style.display = 'none';
+  document.getElementById('audGame').style.display = '';
+  document.getElementById('audResultado').style.display = 'none';
+
+  mostrarQuestao();
+}
+
+function gerarQuestao(item, modo, dif) {
+  if (modo==='sil') {
+    const respostaCerta = item.s;
+    const opcoes = new Set([respostaCerta]);
+    while (opcoes.size<4) opcoes.add(Math.max(1,respostaCerta+Math.floor(Math.random()*3)-1));
+    return { pergunta:'Quantas sílabas tem a palavra?', palavra:item.p, silabas:null, certa:respostaCerta, opcoes:[...opcoes].sort(()=>Math.random()-.5) };
+  } else if (modo==='ini') {
+    const certa = item.i.toUpperCase();
+    const all = 'ABCDEFGHIJKLMNOPRSTV'.split('');
+    const opcoes = new Set([certa]);
+    while (opcoes.size<4) opcoes.add(all[Math.floor(Math.random()*all.length)]);
+    return { pergunta:'Qual é a letra inicial da palavra?', palavra:item.p, silabas:null, certa, opcoes:[...opcoes].sort(()=>Math.random()-.5) };
+  } else if (modo==='fim') {
+    const certa = item.f.toUpperCase();
+    const all = 'AEIOURLMNS'.split('');
+    const opcoes = new Set([certa]);
+    while (opcoes.size<4) opcoes.add(all[Math.floor(Math.random()*all.length)]);
+    return { pergunta:'Qual é a letra final da palavra?', palavra:item.p, silabas:null, certa, opcoes:[...opcoes].sort(()=>Math.random()-.5) };
+  } else {
+    const pool2 = AUD_PALAVRAS[dif];
+    const opcoes = new Set([item.p]);
+    while (opcoes.size<4) opcoes.add(pool2[Math.floor(Math.random()*pool2.length)].p);
+    return { pergunta:'Você ouviu esta palavra?', palavra:item.p, silabas:null, certa:item.p, opcoes:[...opcoes].sort(()=>Math.random()-.5) };
+  }
+}
+
+function mostrarQuestao() {
+  const q = audQuestoes[audAtual];
+  const pct = (audAtual/audTotal*100);
+
+  document.getElementById('audQ').textContent = (audAtual+1)+'/'+audTotal;
+  document.getElementById('audAcertos').textContent = audAcertos;
+  document.getElementById('audPergunta').textContent = q.pergunta;
+  document.getElementById('audPalavra').textContent = q.palavra;
+  document.getElementById('audProg').style.width = pct+'%';
+
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(q.palavra);
+    utt.lang = 'pt-BR';
+    utt.rate = 1.0;
+    speechSynthesis.speak(utt);
+  }
+
+  document.getElementById('audFeedback').style.display = 'none';
+  const opcDiv = document.getElementById('audOpcoes');
+  opcDiv.innerHTML = '';
+  q.opcoes.forEach(op => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-primary btn-outline';
+    btn.style.flex = '1';
+    btn.style.minWidth = '80px';
+    btn.textContent = op;
+    btn.onclick = () => responderAud(op, btn);
+    opcDiv.appendChild(btn);
+  });
+}
+
+function responderAud(resposta, btnEl) {
+  const q = audQuestoes[audAtual];
+  const certa = String(q.certa);
+  const ok = String(resposta)===certa;
+  if (ok) audAcertos++;
+
+  document.querySelectorAll('#audOpcoes button').forEach(b => b.onclick = null);
+  btnEl.style.background = ok?'linear-gradient(135deg,#059669,#10b981)':'linear-gradient(135deg,#dc2626,#ef4444)';
+  btnEl.style.boxShadow = ok?'0 4px 16px rgba(16,185,129,.4)':'0 4px 16px rgba(239,68,68,.4)';
+  if (!ok) {
+    document.querySelectorAll('#audOpcoes button').forEach(b=>{
+      if (b.textContent===certa) { b.style.background='linear-gradient(135deg,#059669,#10b981)'; b.style.boxShadow='0 4px 16px rgba(16,185,129,.4)'; }
+    });
+  }
+
+  const fb = document.getElementById('audFeedback');
+  fb.innerHTML = `<div class="result-row ${ok?'ok':'bad'}">${ok?'✅ Correto!':'❌ Incorreto — A resposta era: '+certa}</div>`;
+  fb.style.display = '';
+
+  audAtual++;
+  document.getElementById('audAcertos').textContent = audAcertos;
+
+  if (audAtual>=audTotal) {
+    setTimeout(mostrarResultadoAud, 600);
+  } else {
+    setTimeout(mostrarQuestao, 800);
+  }
+}
+
+function mostrarResultadoAud() {
+  clearInterval(audTimerInt);
+  document.getElementById('audGame').style.display = 'none';
+
+  const pct = Math.round(audAcertos/audTotal*100);
+  const nota = pct>=95?'S':pct>=85?'A':pct>=70?'B':pct>=55?'C':'D';
+  const m=Math.floor(audSecs/60), s=audSecs%60;
+
+  document.getElementById('audResultado').innerHTML = `
+    <div class="score-card">
+      <div class="grade-badge grade-${nota}">${nota}</div>
+      <div class="score-big">${audAcertos}/${audTotal}</div>
+      <div class="score-label">${pct}% de acertos em ${m+':'+(s<10?'0':'')+s}</div>
+      <div class="stats-row" style="margin-top:16px">
+        <div class="stat-box"><div class="stat-val">${audAcertos}</div><div class="stat-lbl">Acertos</div></div>
+        <div class="stat-box"><div class="stat-val">${audTotal-audAcertos}</div><div class="stat-lbl">Erros</div></div>
+        <div class="stat-box"><div class="stat-val">${nota}</div><div class="stat-lbl">Nota</div></div>
+      </div>
+      <button class="btn-primary btn-rose" onclick="iniciarAud()" style="margin-top:16px">↺ Tentar novamente</button>
+      <button class="btn-primary btn-outline" onclick="document.getElementById('audConfig').style.display='';document.getElementById('audResultado').style.display='none'" style="margin-top:8px">⚙️ Configurar</button>
+    </div>
+  `;
+  document.getElementById('audResultado').style.display = '';
+  toast(`👂 ${audAcertos}/${audTotal} corretas — Nota ${nota}!`);
+}
+
+atualizarTextoLeitura();
+</script>
+</body>
+</html>
+```
+
+
